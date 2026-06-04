@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <title>Vibe Editor</title>
+  <script>
+    const savedTheme = localStorage.getItem('ve-theme') || 'dark';
+    const preferred = savedTheme === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : savedTheme;
+    document.documentElement.dataset.theme = preferred;
+    document.documentElement.dataset.selectedTheme = savedTheme;
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">V</span>
+        <div>
+          <strong>Vibe Editor</strong>
+          <small>Mobile AI IDE</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="tab-sidebar" data-panel="sidebar" aria-label="Files">📁</button>
+        <button class="icon-btn active" id="tab-chat" data-panel="chat" aria-label="Chat">💬</button>
+        <button class="icon-btn" id="tab-preview" data-panel="preview" aria-label="Preview">🖥️</button>
+      </div>
+    </header>
+
+    <main class="app-grid" id="app-grid" data-panel="chat">
+      <aside class="panel panel-sidebar" data-panel="sidebar">
+        <div class="panel-header">
+          <h2>Workspace</h2>
+          <div class="panel-actions">
+            <button class="pill-btn" id="new-file">+ New file</button>
+            <button class="pill-btn" id="new-session">New session</button>
+          </div>
+        </div>
+        <div class="panel-card file-explorer">
+          <div class="section-header"><span>Files</span></div>
+          <ul id="file-list" class="file-list"></ul>
+        </div>
+        <div class="panel-card editor-panel" id="editor-card">
+          <div class="section-header"><span>Editor</span></div>
+          <div class="editor-shell">
+            <div class="editor-gutter" id="editor-gutter"></div>
+            <div class="editor-content">
+              <pre class="editor-highlight" id="editor-highlight" aria-hidden="true"></pre>
+              <textarea id="code-editor" spellcheck="false" placeholder="Write code here..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="panel-card history-panel">
+          <div class="section-header"><span>💬 History</span> <button class="link-btn" id="export-chat">Export</button></div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </aside>
+
+      <section class="panel panel-chat" data-panel="chat">
+        <div class="panel-header">
+          <div>
+            <h2>AI Chat</h2>
+            <p class="meta-text" id="token-count">Tokens ~0</p>
+          </div>
+          <div class="panel-actions">
+            <button class="icon-btn" id="clear-chat" aria-label="Clear chat">🗑️</button>
+          </div>
+        </div>
+
+        <div class="chat-container" id="chat-container"></div>
+
+        <div class="chat-input-panel">
+          <div id="attachment-chips" class="attachment-chips"></div>
+          <div class="chat-input-toolbar">
+            <button class="icon-btn" id="attachment-button" aria-label="Attach file or image">📎</button>
+            <textarea id="chat-input" rows="1" placeholder="Ask the editor..." maxlength="2048"></textarea>
+            <button class="send-btn" id="send-message">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-preview" data-panel="preview">
+        <div class="panel-header">
+          <div>
+            <h2>Live Preview</h2>
+            <p class="meta-text">Run code on demand</p>
+          </div>
+          <div class="panel-actions">
+            <button class="pill-btn" id="run-preview">▶ Run Code</button>
+          </div>
+        </div>
+        <div class="preview-toolbar">
+          <button class="icon-btn" id="reload-preview" aria-label="Reload preview">🔄</button>
+          <button class="icon-btn" id="preview-device" data-size="mobile">📱</button>
+          <div class="preview-label" id="preview-label">Mobile</div>
+        </div>
+        <div class="preview-frame-shell">
+          <iframe id="preview-frame" sandbox="allow-scripts"></iframe>
+        </div>
+      </section>
+    </main>
+
+    <button class="fab" id="open-settings" aria-label="Settings">⚙️</button>
+
+    <div class="modal-overlay" id="settings-modal" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>Settings</h3>
+          <button class="icon-btn" id="close-settings" aria-label="Close settings">✖️</button>
+        </div>
+        <div class="modal-body">
+          <label>API Key<input id="api-key" type="password" autocomplete="new-password" placeholder="Enter NVIDIA API key"></label>
+          <div class="field-row">
+            <label>Base URL<input id="base-url" type="url" placeholder="https://integrate.api.nvidia.com/v1"></label>
+          </div>
+          <div class="field-row">
+            <label>Model<select id="model-select"></select></label>
+            <button class="pill-btn" id="test-connection">Test connection</button>
+          </div>
+          <label>Max tokens <span id="max-tokens-label">4096</span><input id="max-tokens" type="range" min="256" max="8192" step="256" value="4096"></label>
+          <label>Temperature <span id="temperature-label">0.7</span><input id="temperature" type="range" min="0" max="2" step="0.1" value="0.7"></label>
+          <label>Theme<select id="theme-select"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
+          <label>Font size<select id="font-size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
+        </div>
+        <div class="modal-footer">
+          <button class="pill-btn" id="save-settings">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <div id="shortcut-overlay" class="shortcut-overlay" aria-hidden="true">
+      <div class="shortcut-card">
+        <h3>Keyboard shortcuts</h3>
+        <ul>
+          <li><kbd>Enter</kbd> Send message</li>
+          <li><kbd>Shift + Enter</kbd> New line</li>
+          <li><kbd>?</kbd> Toggle shortcuts</li>
+          <li><kbd>Ctrl + K</kbd> Focus chat</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

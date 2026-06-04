@@ -1,0 +1,17 @@
+{
+  "name": "Vibe Editor",
+  "short_name": "Vibe",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#00e5a0",
+  "description": "Mobile-first AI-powered IDE for Termux on Android",
+  "categories": ["productivity","developer"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' fill='%230d0d0d'/%3E%3Cpath d='M72 64h112v128H72z' fill='%2300e5a0' opacity='0.15'/%3E%3Cpath d='M88 72h80v112H88z' fill='none' stroke='%23ffffff' stroke-width='16' stroke-linejoin='round'/%3E%3Cpath d='M112 96h32M112 128h32M112 160h32' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
